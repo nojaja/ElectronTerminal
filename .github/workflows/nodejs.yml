@@ -20,11 +20,11 @@ jobs:
         os-set: [{"os": "windows-latest", "param": "electron:build-win", "ext": "*.zip" }]
 
     steps:
-    - uses: actions/checkout@v2
-    - name: Use Node.js 12.x
-      uses: actions/setup-node@v1
+    - uses: actions/checkout@v4
+    - name: Use Node.js 22.x
+      uses: actions/setup-node@v4
       with:
-        node-version: 12.x
+        node-version: 22.x
     - name: npm install
       run: npm ci
     # ここでアプリをビルド
@@ -34,7 +34,7 @@ jobs:
       run: npm run ${{ matrix.os-set.param }}
     # Release の作成とビルドしたパッケージのアップロード
     - name: create release
-      uses: softprops/action-gh-release@v1
+      uses: softprops/action-gh-release@v2
       if: startsWith(github.ref, 'refs/tags/')
       with:
         # 作成される Release は draft に留めておきたい

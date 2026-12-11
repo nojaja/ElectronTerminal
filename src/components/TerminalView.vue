@@ -3,20 +3,19 @@
 </template>
 
 <script>
-import { Terminal } from 'xterm';
-import * as fit from 'xterm/dist/addons/fit/fit';
-import * as webLinks from 'xterm/dist/addons/webLinks/webLinks';
-import {ipcRenderer} from 'electron'
+import { Terminal } from '@xterm/xterm'
+import { FitAddon } from '@xterm/addon-fit'
+import { WebLinksAddon } from '@xterm/addon-web-links'
+import '@xterm/xterm/css/xterm.css'
 
-
-Terminal.applyAddon(fit)
-Terminal.applyAddon(webLinks)
+// IPC to the main process, exposed by src/preload.cjs
+const ipc = window.terminalApi || { send () {}, on () {} }
 
 const defaultTheme = {
   foreground: '#2c3e50',
   background: '#fff',
   cursor: 'rgba(0, 0, 0, .4)',
-  selection: 'rgba(0, 0, 0, 0.3)',
+  selectionBackground: 'rgba(0, 0, 0, 0.3)',
   black: '#000000',
   red: '#e83030',
   brightRed: '#e83030',
@@ -40,7 +39,7 @@ const darkTheme = {
   foreground: '#fff',
   background: '#1d2935',
   cursor: 'rgba(255, 255, 255, .4)',
-  selection: 'rgba(255, 255, 255, 0.3)',
+  selectionBackground: 'rgba(255, 255, 255, 0.3)',
   magenta: '#e83030',
   brightMagenta: '#e83030'
 }
@@ -103,25 +102,25 @@ export default {
 /*
   created : function () {
     console.log('---created----');
-    if (typeof this.$_terminal === 'undefined') {
+    if (typeof this.term === 'undefined') {
        this.initTerminal()
     }
   },
 */
   watch: {
     cols (c) {
-      this.$_terminal.resize(c, this.rows)
+      this.term.resize(c, this.rows)
     },
     rows (r) {
-      this.$_terminal.resize(this.cols, r)
+      this.term.resize(this.cols, r)
     },
     content: 'setContent',
 
     darkMode (value, oldValue) {
       if (typeof oldValue === 'undefined') {
         this.initTerminal()
-      } else if (this.$_terminal) {
-        this.$_terminal.setOption('theme', this.theme)
+      } else if (this.term) {
+        this.term.options.theme = this.theme
       }
     }
 
@@ -138,11 +137,12 @@ export default {
         theme: this.theme,
         ...this.options
     })
-    webLinks.webLinksInit(this.term, this.handleLink)
+    this.fitAddon = new FitAddon()
+    this.term.loadAddon(this.fitAddon)
+    this.term.loadAddon(new WebLinksAddon(this.handleLink))
     this.term.open(terminalContainer)
-    this.term._initialized = true
     console.log('mounted is going on')
-    this.term.fit()
+    this.fitAddon.fit()
 
 
 
@@ -156,18 +156,16 @@ export default {
     this.term.writeln('');
     this.term.prompt();
     //キー入力
-    this.term.on('key', function(key, ev) {
-
-
+    this.term.onKey(({ key, domEvent: ev }) => {
       if (ev.keyCode === 8) {
           // Do not delete the prompt
-          if (term._core.buffer.x > 2) {
+          if (term.buffer.active.cursorX > 2) {
               term.write('\b \b');
-              ipcRenderer.send('terminal', JSON.stringify({key:key, ev:ev}));
+              ipc.send('terminal', JSON.stringify({key:key, ev:ev}));
           }
           return false;
       }else{
-        ipcRenderer.send('terminal', JSON.stringify({key:key, ev:ev}));
+        ipc.send('terminal', JSON.stringify({key:key, ev:ev}));
         term.write(key);
       }
 
@@ -178,26 +176,28 @@ export default {
     });
 
     //貼り付け
-    term.on('paste', function(data) {
-        term.write(data);
+    term.element.addEventListener('paste', (e) => {
+        term.write(e.clipboardData.getData('text'));
     });
 
     //受信
-    ipcRenderer.on('terminal', (event, arg) => {
-      console.log(event,arg);
+    ipc.on('terminal', (arg) => {
+      console.log(arg);
       term.write(arg);
     })
 
 
-    term.on('blur', () => this.$emit('blur'))
-    term.on('focus', () => this.$emit('focus'))
+    term.textarea.addEventListener('blur', () => this.$emit('blur'))
+    term.textarea.addEventListener('focus', () => this.$emit('focus'))
 
   },
 
-  beforeDestroy () {
+  emits: ['blur', 'focus', 'link'],
+
+  beforeUnmount () {
     console.log('-------');
     console.log(this);
-    this.term.destroy()
+    this.term.dispose()
   },
   methods: {
     setContent (value, ln = true) {
@@ -208,9 +208,9 @@ export default {
         return
       }
       if (typeof value === 'string') {
-        this.$_terminal[ln ? 'writeln' : 'write'](value)
+        this.term[ln ? 'writeln' : 'write'](value)
       } else {
-        this.$_terminal.writeln('')
+        this.term.writeln('')
       }
     },
 
@@ -219,11 +219,11 @@ export default {
     },
 
     clear () {
-      this.$_terminal.clear()
+      this.term.clear()
     },
 
     scrollToBottom () {
-      this.$_terminal.scrollToBottom()
+      this.term.scrollToBottom()
     },
 
     handleLink (event, uri) {
@@ -234,31 +234,28 @@ export default {
     },
 
     async fit () {
-      let term = this.$_terminal
+      let term = this.term
       term.element.style.display = 'none'
 
       await this.$nextTick()
 
-      term.fit()
+      this.fitAddon.fit()
       term.element.style.display = ''
       term.refresh(0, term.rows - 1)
     },
 
     focus () {
-      this.$_terminal.focus()
+      this.term.focus()
     },
 
     blur () {
-      this.$_terminal.blur()
+      this.term.blur()
     }
   }
 }
 </script>
 
 
-<style lang="stylus">
-@import "~xterm/dist/xterm.css"
-</style>
 <!--
 <style lang="stylus" scoped>
 .terminal-view

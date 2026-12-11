@@ -1,21 +1,19 @@
-import Vue from 'vue'
+import { createApp } from 'vue'
 import App from './App.vue'
-import {ipcRenderer} from 'electron'
 
-Vue.config.productionTip = false
+createApp(App).mount('#app')
 
-new Vue({
-  render: h => h(App),
-}).$mount('#app')
+const api = window.terminalApi
 
-console.log(ipcRenderer.sendSync('synchronous-message', 'ping')) // prints "pong"
+if (api) {
+  console.log(api.sendSync('synchronous-message', 'ping')) // prints "pong"
 
-ipcRenderer.on('asynchronous-reply', (event, arg) => {
-  console.log(arg); // prints "pong"
-})
-ipcRenderer.send('asynchronous-message', 'ping')
+  api.on('asynchronous-reply', (arg) => {
+    console.log(arg) // prints "pong"
+  })
+  api.send('asynchronous-message', 'ping')
 
-ipcRenderer.on('terminal', (event, arg) => {
-  console.log(arg); // prints "pong"
-})
-
+  api.on('terminal', (arg) => {
+    console.log(arg) // prints "pong"
+  })
+}
