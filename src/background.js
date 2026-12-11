@@ -11,7 +11,6 @@ const isDevelopment = process.env.NODE_ENV !== 'production'
 const fixPath = require('fix-path');
 fixPath();
 var path = require('path');
-var sys = require('sys');
 
 // Keep a global reference of the window object, if you don't, the window will
 // be closed automatically when the JavaScript object is garbage collected.
@@ -24,7 +23,10 @@ protocol.registerSchemesAsPrivileged([{scheme: 'app', privileges: { secure: true
 function createWindow () {
   // Create the browser window.
   win = new BrowserWindow({ width: 800, height: 600, webPreferences: {
-    nodeIntegration: true
+    nodeIntegration: true,
+    // Electron 12+ turned contextIsolation on by default. The renderer uses
+    // require('electron') directly, so keep the Electron 11 behaviour.
+    contextIsolation: false
   } })
 
   if (process.env.WEBPACK_DEV_SERVER_URL) {

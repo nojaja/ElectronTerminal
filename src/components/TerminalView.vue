@@ -46,11 +46,12 @@ const darkTheme = {
 }
 
 export default {
+  // eslint-disable-next-line vue/multi-word-component-names
   name: 'Console',
   props: {
     terminal: {
       type: Object,
-      default: {}
+      default: () => ({})
     },
     msg: String,
     cols: {
@@ -156,7 +157,6 @@ export default {
     this.term.prompt();
     //キー入力
     this.term.on('key', function(key, ev) {
-      const printable = !ev.altKey && !ev.altGraphKey && !ev.ctrlKey && !ev.metaKey;
 
 
       if (ev.keyCode === 8) {
