@@ -1,4 +1,15 @@
 module.exports = {
+  configureWebpack: {
+    resolve: {
+      // webpack 5 no longer polyfills Node core modules. The renderer imports
+      // 'electron', whose index.js needs these; in the Electron build the
+      // renderer target handles them, so the plain web build just stubs them out.
+      fallback: {
+        fs: false,
+        path: false
+      }
+    }
+  },
   pluginOptions: {
     electronBuilder: {
       builderOptions: {
