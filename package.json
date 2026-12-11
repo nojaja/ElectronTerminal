@@ -2,64 +2,93 @@
   "name": "terminal",
   "version": "0.1.0",
   "private": true,
+  "description": "Terminal app built with Electron and Vue",
+  "type": "module",
   "scripts": {
-    "serve": "vue-cli-service serve",
-    "build": "vue-cli-service build",
-    "lint": "vue-cli-service lint",
-    "electron:build-win": "vue-cli-service electron:build --win --x64 --publish never",
-    "electron:build-mac": "vue-cli-service electron:build --mac --x64 --publish never",
-    "electron:serve": "vue-cli-service electron:serve",
-    "postinstall": "electron-builder install-app-deps",
-    "postuninstall": "electron-builder install-app-deps"
+    "serve": "vite",
+    "build": "vite build",
+    "lint": "eslint .",
+    "electron:serve": "vite build && electron .",
+    "electron:build-win": "vite build && electron-builder --win --x64 --publish never",
+    "electron:build-mac": "vite build && electron-builder --mac --x64 --publish never",
+    "electron:build-linux": "vite build && electron-builder --linux dir --publish never"
   },
   "author": "nojaja",
   "license": "MIT",
-  "main": "background.js",
+  "main": "src/background.mjs",
   "dependencies": {
-    "@vue/cli": "^4.3.1",
-    "core-js": "^3.51.0",
-    "fix-path": "^2.1.0",
-    "iconv-lite": "^0.4.24",
-    "stylus": "^0.54.7",
-    "stylus-loader": "^3.0.2",
-    "vue": "^2.6.11",
-    "xterm": "^3.14.5",
-    "xterm-addon-fit": "^0.1.0",
-    "xterm-addon-web-links": "^0.1.0"
+    "fix-path": "^5.0.0",
+    "iconv-lite": "^0.7.3"
   },
   "devDependencies": {
-    "@babel/core": "^7.29.17",
-    "@babel/eslint-parser": "^7.29.17",
-    "@vue/cli-plugin-babel": "^5.0.8",
-    "@vue/cli-plugin-eslint": "^5.0.9",
-    "@vue/cli-service": "^5.0.8",
-    "electron": "18.3.7",
-    "eslint": "^7.32.0",
-    "eslint-plugin-vue": "^8.7.1",
-    "vue-cli-plugin-electron-builder": "^1.4.6",
-    "vue-template-compiler": "^2.6.11"
+    "@eslint/js": "^10.0.1",
+    "@vitejs/plugin-vue": "^6.1.1",
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/addon-web-links": "^0.12.0",
+    "@xterm/xterm": "^6.0.0",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
+    "eslint": "^10.16.0",
+    "eslint-plugin-vue": "^10.13.0",
+    "globals": "^17.15.0",
+    "vite": "^8.4.2",
+    "vue": "^3.5.47"
   },
-  "eslintConfig": {
-    "root": true,
-    "env": {
-      "node": true
+  "build": {
+    "productName": "terminal",
+    "appId": "local.terminal.app1",
+    "copyright": "Copyright © 2020 ${author}",
+    "directories": {
+      "output": "dist_electron"
     },
-    "extends": [
-      "plugin:vue/essential",
-      "eslint:recommended"
+    "files": [
+      "dist/**/*",
+      "src/background.mjs",
+      "src/preload.cjs",
+      "package.json"
     ],
-    "rules": {},
-    "parserOptions": {
-      "parser": "@babel/eslint-parser"
-    }
-  },
-  "postcss": {
-    "plugins": {
-      "autoprefixer": {}
+    "mac": {
+      "category": "terminal",
+      "target": "dmg"
+    },
+    "dmg": {
+      "contents": [
+        {
+          "x": 130,
+          "y": 220
+        },
+        {
+          "x": 410,
+          "y": 220,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ]
+    },
+    "win": {
+      "target": {
+        "target": "zip",
+        "arch": [
+          "x64"
+        ]
+      }
+    },
+    "linux": {
+      "category": "terminal"
     }
   },
   "browserslist": [
     "> 1%",
     "last 2 versions"
-  ]
+  ],
+  "overrides": {
+    "tar": "^8.1.7",
+    "@electron/asar": "^4.3.4",
+    "app-builder-lib": {
+      "minimatch": "^11.0.12"
+    },
+    "@electron/universal": {
+      "minimatch": "^11.0.12"
+    }
+  }
 }

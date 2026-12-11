@@ -14,19 +14,16 @@
 npm install
 ```
 
-### Compiles and hot-reloads for development
+### Run the app for development
 ```
-npm run serve
+npm run electron:serve
 ```
+
+Node.js 22.12 or later is required.
 
 ### Compiles and minifies for production
 ```
 npm run build
-```
-
-### Run your tests
-```
-npm run test
 ```
 
 ### Lints and fixes files
@@ -38,6 +35,7 @@ npm run lint
 ```
 npm run electron:build-win
 npm run electron:build-mac
+npm run electron:build-linux
 ```
 
 ### Customize configuration

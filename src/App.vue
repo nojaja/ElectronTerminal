@@ -8,8 +8,7 @@
           auto-size
           :options="{
             scrollback: 5000,
-            disableStdin: true,
-            useFlowControl: true
+            disableStdin: true
           }"
           open-links
         />
@@ -20,7 +19,7 @@
 import TerminalView from './components/TerminalView.vue'
 
 export default {
-  name: 'app',
+  name: 'App',
   components: {
     TerminalView
   },
