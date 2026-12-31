@@ -1,6 +1,6 @@
 {
   "name": "terminal",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "description": "Terminal app built with Electron and Vue",
   "type": "module",
@@ -83,7 +83,10 @@
   ],
   "overrides": {
     "tar": "^8.1.9",
-    "@electron/asar": "^4.3.4",
+    "@electron/asar": {
+      ".": "^4.3.4",
+      "glob": "^15.0.20"
+    },
     "app-builder-lib": {
       "minimatch": "^11.0.31"
     },
